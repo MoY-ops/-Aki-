@@ -1,0 +1,89 @@
+<view class="page">
+  <!-- 加载中 -->
+  <view class="panel" wx:if="{{loading}}">
+    <text class="mono-tip">正在调取委托档案...</text>
+  </view>
+
+  <!-- 错误 / 没找到 -->
+  <view class="panel panel-err" wx:elif="{{errorMsg}}">
+    <view class="panel-title">读取失败</view>
+    <view class="panel-desc">{{errorMsg}}</view>
+    <button class="pixel-btn" bindtap="reload">重新读取</button>
+  </view>
+
+  <!-- 详情内容 -->
+  <block wx:else>
+    <!-- 顶部档案头 -->
+    <view class="hero-card">
+      <view class="hero-top">
+        <text class="badge-lime">CASE FILE</text>
+        <text class="status-pill">{{project.status || '进行中'}}</text>
+      </view>
+      <view class="hero-title">{{project.title || '未命名委托'}}</view>
+      <view class="hero-meta">角色名: {{project._id}}</view>
+    </view>
+
+    <!-- 完成进度 -->
+    <view class="panel">
+      <view class="section-head">
+        <text class="section-tag">PROGRESS</text>
+        <text class="section-title">完成进度</text>
+      </view>
+      <view class="progress-wrap">
+        <view class="progress-top">
+          <text class="progress-label">当前进度</text>
+          <text class="progress-val">{{project.progress}}%</text>
+        </view>
+        <view class="progress-track">
+          <view class="progress-fill" style="{{progressStyle}}"></view>
+        </view>
+      </view>
+    </view>
+
+    <!-- 当前阶段 -->
+    <view class="panel">
+      <view class="section-head">
+        <text class="section-tag">STAGE</text>
+        <text class="section-title">当前阶段说明</text>
+      </view>
+      <view class="body-text">{{project.current_step || '暂无阶段说明'}}</view>
+    </view>
+
+    <!-- 关键信息 -->
+    <view class="panel" wx:if="{{project.updated_at || project.notes}}">
+      <view class="section-head">
+        <text class="section-tag">META</text>
+        <text class="section-title">档案信息</text>
+      </view>
+      <view class="meta-row" wx:if="{{project.updated_at}}">
+        <text class="meta-label">最近更新</text>
+        <text class="meta-val">{{project.updated_at}}</text>
+      </view>
+      <view class="meta-row" wx:if="{{project.notes}}">
+        <text class="meta-label">备注</text>
+        <text class="meta-val">{{project.notes}}</text>
+      </view>
+    </view>
+
+    <!-- 交付截图 -->
+    <view class="panel" wx:if="{{images.length}}">
+      <view class="section-head">
+        <text class="section-tag">PROOF</text>
+        <text class="section-title">交付记录 / 截图</text>
+      </view>
+      <view class="img-list">
+        <image
+          class="proof-img"
+          wx:for="{{images}}"
+          wx:key="index"
+          src="{{item}}"
+          mode="widthFix"
+          data-src="{{item}}"
+          bindtap="previewImg"
+        />
+      </view>
+    </view>
+
+    <button class="pixel-btn ghost-btn" bindtap="goBack">返回委托列表</button>
+  </block>
+</view>

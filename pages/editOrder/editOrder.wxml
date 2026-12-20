@@ -1,0 +1,195 @@
+<view class="page">
+  <view wx:if="{{!isAdmin}}" class="px-card px-card-dark">
+    <view class="px-badge">LOCKED</view>
+    <view class="px-title-white">权限未通过</view>
+    <view class="px-sub-gray">仅管理员可修改委托档案</view>
+  </view>
+
+  <block wx:else>
+    <view class="px-card px-card-dark">
+      <view class="px-badge">ORDERS</view>
+      <view class="px-title-white">委托档案库</view>
+      <view class="px-sub-gray">当前锁定：{{docId || '未锁定'}}</view>
+    </view>
+
+    <!-- 01 / 锁定或新增 project -->
+    <view class="px-card">
+      <view class="px-section-head">
+        <text class="px-section-title">01 / 锁定或新增 project</text>
+        <text class="px-tag">{{docList.length}} 份</text>
+      </view>
+
+      <view class="px-search-row">
+        <input
+          class="px-input px-flex-1"
+          value="{{docSearch}}"
+          placeholder="搜索名称 / _id / customer_openid"
+          bindinput="onDocSearchInput"
+        />
+        <button class="px-btn-mini" loading="{{loadingDocs}}" bindtap="loadDocList">刷新</button>
+        <button class="px-btn-mini px-btn-dark" bindtap="toggleNewProjectPanel">
+          {{showNewProject ? '收起' : '+ 新建'}}
+        </button>
+      </view>
+
+      <view wx:if="{{showNewProject}}" class="px-sub-box">
+        <view class="px-field">
+          <text class="px-label">项目名称（存入 name）</text>
+          <input class="px-input" value="{{newProject.name}}" data-field="name" bindinput="onNewProjectInput" placeholder="如：客户A / 门店2" />
+        </view>
+        <view class="px-field">
+          <text class="px-label">customer_openid</text>
+          <input class="px-input" value="{{newProject.customerOpenid}}" data-field="customerOpenid" bindinput="onNewProjectInput" placeholder="默认填管理员 openid" />
+        </view>
+        <button class="px-btn-mini px-btn-full" loading="{{creatingProject}}" bindtap="onCreateProject">
+          确认创建 project
+        </button>
+      </view>
+
+      <scroll-view scroll-x class="px-tabs" wx:if="{{filteredDocs.length}}">
+        <view
+          wx:for="{{filteredDocs}}"
+          wx:key="_id"
+          class="px-tab {{item._id === docId ? 'active' : ''}}"
+          data-id="{{item._id}}"
+          bindtap="onSelectDoc"
+        >
+          {{item.name || item._id}} ({{item.orderCount}})
+        </view>
+      </scroll-view>
+    </view>
+
+    <!-- 02 / 锁定或新增 orders 委托 -->
+    <view class="px-card">
+      <view class="px-section-head">
+        <text class="px-section-title">02 / 委托层级 orders.{{orderIndex}}</text>
+        <button class="px-btn-mini" bindtap="toggleNewOrderPanel">
+          {{showNewOrder ? '取消新增' : '+ 添加委托'}}
+        </button>
+      </view>
+
+      <view wx:if="{{showNewOrder}}" class="px-sub-box">
+        <view class="px-field">
+          <text class="px-label">order_id</text>
+          <input class="px-input" value="{{newOrder.order_id}}" data-field="order_id" bindinput="onNewOrderInput" placeholder="如：3" />
+        </view>
+        <view class="px-field">
+          <text class="px-label">委托标题</text>
+          <input class="px-input" value="{{newOrder.title}}" data-field="title" bindinput="onNewOrderInput" placeholder="如：托管三期" />
+        </view>
+        <view class="px-field">
+          <text class="px-label">状态</text>
+          <input class="px-input" value="{{newOrder.status}}" data-field="status" bindinput="onNewOrderInput" placeholder="待处理 / 施工中" />
+        </view>
+        <view class="px-field">
+          <text class="px-label">当前步骤 / 持续时间</text>
+          <input class="px-input" value="{{newOrder.current_step}}" data-field="current_step" bindinput="onNewOrderInput" />
+        </view>
+        <view class="px-field">
+          <text class="px-label">巡检人 ID</text>
+          <input class="px-input" value="{{newOrder.inspector_id}}" data-field="inspector_id" bindinput="onNewOrderInput" />
+        </view>
+        <view class="px-field">
+          <text class="px-label">备注</text>
+          <input class="px-input" value="{{newOrder.notes}}" data-field="notes" bindinput="onNewOrderInput" />
+        </view>
+        <button class="px-btn-mini px-btn-full" loading="{{addingOrder}}" bindtap="onAddOrder">
+          写入 orders
+        </button>
+      </view>
+
+      <view class="px-search-row">
+        <input
+          class="px-input px-flex-1"
+          value="{{orderSearch}}"
+          placeholder="搜 order_id / 标题 / 状态"
+          bindinput="onOrderSearchInput"
+        />
+      </view>
+
+      <view class="px-order-list" wx:if="{{filteredOrders.length}}">
+        <view
+          wx:for="{{filteredOrders}}"
+          wx:key="order_id"
+          class="px-order-item {{item._index === orderIndex ? 'active' : ''}}"
+          data-index="{{item._index}}"
+          bindtap="onSelectOrder"
+        >
+          <view class="px-order-top">
+            <text class="px-order-title">{{item.title || '未命名委托'}}</text>
+            <text class="px-status">{{item.status || '无状态'}}</text>
+          </view>
+          <view class="px-order-step">{{item.current_step || '暂无阶段说明'}}</view>
+          <view class="px-dash"></view>
+          <view class="px-order-meta">
+            <text>ID: {{item.order_id || item._index + 1}}</text>
+            <text>进度: {{item.progress || 0}}%</text>
+          </view>
+        </view>
+      </view>
+      <view wx:else class="px-empty">当前文档下无匹配订单</view>
+    </view>
+
+    <!-- 03 / 修改当前选中委托 -->
+    <view class="px-card">
+      <view class="px-section-head">
+        <text class="px-section-title">03 / 修改字段</text>
+        <text class="px-tag">ID {{orderId}}</text>
+      </view>
+
+      <view class="px-field">
+        <text class="px-label">标题</text>
+        <input class="px-input" value="{{form.title}}" data-field="title" bindinput="onInput" />
+      </view>
+
+      <view class="px-field">
+        <text class="px-label">状态</text>
+        <input class="px-input" value="{{form.status}}" data-field="status" bindinput="onInput" />
+      </view>
+
+      <view class="px-field">
+        <text class="px-label">进度（0-100）</text>
+        <input class="px-input" type="number" value="{{form.progress}}" data-field="progress" bindinput="onInput" />
+      </view>
+
+      <view class="px-field">
+        <text class="px-label">当前步骤 / 持续时间</text>
+        <input class="px-input" value="{{form.current_step}}" data-field="current_step" bindinput="onInput" />
+      </view>
+
+      <view class="px-field">
+        <text class="px-label">备注</text>
+        <textarea
+         class="field-textarea"
+           value="{{currentStep}}"
+       placeholder="请输入阶段说明"
+         auto-height
+        bindinput="onStepInput"
+      />
+      </view>
+
+      <view class="px-dash"></view>
+
+      <view class="px-section-head">
+        <text class="px-label">报告图片（{{reportImages.length}}）</text>
+        <button class="px-btn-mini" loading="{{uploading}}" bindtap="onChooseImages">+ 上传</button>
+      </view>
+
+      <view class="px-img-grid" wx:if="{{reportImages.length}}">
+        <view class="px-img-box" wx:for="{{reportImages}}" wx:key="*this">
+          <image class="px-img" src="{{item}}" mode="aspectFill" data-url="{{item}}" bindtap="onPreviewImage" />
+          <view class="px-del" data-index="{{index}}" bindtap="onRemoveImage">×</view>
+        </view>
+      </view>
+    </view>
+
+    <button
+      class="px-save-btn"
+      loading="{{submitting}}"
+      disabled="{{submitting || uploading || !docId}}"
+      bindtap="onSaveOrder"
+    >
+      保存修改 →
+    </button>
+  </block>
+</view>

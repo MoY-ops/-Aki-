@@ -1,0 +1,30 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/orders/index",
+    "pages/detail/index",
+    "pages/editOrder/editOrder"
+  ],
+  "window": {
+    "navigationBarBackgroundColor": "#ffffff",
+    "navigationBarTextStyle": "black",
+    "navigationBarTitleText": "项目进度",
+    "backgroundColor": "#f4f6f9"
+  },
+  "tabBar": {
+    "color": "#6b7280",
+    "selectedColor": "#2563eb",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/index/index",
+        "text": "告示板"
+      },
+      {
+        "pagePath": "pages/orders/index",
+        "text": "我的委托"
+      }
+    ]
+  }
+}

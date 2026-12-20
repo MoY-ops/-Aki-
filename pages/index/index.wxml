@@ -1,0 +1,71 @@
+<view class="page">
+  <!-- 顶部状态栏：客户ID + 委托状态（动态） -->
+  <view class="top-row">
+    <view class="id-card" bindtap="copyOpenId">
+      <view class="label-row">
+        <view class="icon-badge badge-dark">ID</view>
+        <text class="card-label">客户ID</text>
+      </view>
+      <view class="id-value">{{inspectorId}}</view>
+      <view class="id-sub">{{openidShort}}</view>
+    </view>
+
+    <view class="status-pill {{isLoggedIn ? 'status-ok' : 'status-err'}}" bindtap="checkInspectorLogin">
+      <view class="status-dot {{isLoggedIn ? 'dot-ok' : 'dot-err'}}"></view>
+      <view class="status-info">
+        <view class="status-title">委托状态</view>
+        <view class="status-desc">{{statusText}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 报错提示（仅在未登录或出错时显示） -->
+  <view class="error-card" wx:if="{{errorDetail}}">
+    <text class="error-title">检测异常：</text>
+    <text class="error-text" selectable="true">{{errorDetail}}</text>
+  </view>
+
+  <view class="cat-stage" bindtap="petCat">
+  <view class="black-cat">
+    <view class="ear ear-left"></view>
+    <view class="ear ear-right"></view>
+    <view class="face">
+      <view class="eye eye-left"></view>
+      <view class="eye eye-right"></view>
+    </view>
+    <view class="tail"></view>
+  </view>
+  <view class="cat-bubble">{{catTip}}</view>
+</view>
+
+  <!-- 中间 2x2 功能卡片 -->
+  <view class="grid">
+
+  <view class="grid-card" 
+  data-name="燕云大事件" bindtap="onMenuTap">
+      <view class="icon-badge badge-lime">🏮</view>
+      <view class="grid-title">燕云大事件</view>
+      <view class="grid-tag">国服</view>
+    </view>
+
+
+    <view class="grid-card" data-name="燕云大事件国际服" bindtap="onMenuTap">
+      <view class="icon-badge badge-lime">🌐</view>
+      <view class="grid-title">燕云大事件</view>
+      <view class="grid-tag">国际服</view>
+    </view>
+
+    <view class="grid-card card-muted" data-name="攻略·待更新" bindtap="onMenuTap">
+      <view class="icon-badge badge-gray">📘</view>
+      <view class="grid-title">攻略</view>
+      <view class="grid-tag">待更新</view>
+    </view>
+
+    <view class="grid-card" data-name="发现委托" bindtap="onMenuTap">
+      <view class="icon-badge badge-dark">✦</view>
+      <view class="grid-title">发现委托</view>
+      <view class="grid-tag">查看详情</view>
+    </view>
+
+  </view>
+</view>
